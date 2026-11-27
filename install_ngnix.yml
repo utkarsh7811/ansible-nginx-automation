@@ -1,0 +1,42 @@
+---
+- name: Configure Nginx Web Server
+  hosts: webservers
+  become: yes
+
+  vars:
+    website_title: "My DevOps Project"
+    welcome_message: "Welcome to My Automated Website!"
+    server_name: "Nginx Production server"
+    deployment_message: "Deployed using Ansible Jinja2 Template"
+    managed_by: "DevOps-Control VM"
+  
+  tasks:
+    - name: Update package cache
+      apt:
+        update_cache: yes
+
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Deployed website using Jinja2
+      template:
+        src: "{{ playbook_dir }}/../templates/index.html.j2"
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: '0644'
+      notify: Restart Nginx
+
+    - name: Ensure Nginx is running
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Restart Nginx
+      service:
+        name: nginx
+        state: restarted
